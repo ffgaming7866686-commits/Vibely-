@@ -6,6 +6,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getFirestore, enableIndexedDbPersistence, collection, addDoc, serverTimestamp, onSnapshot, query, orderBy, setDoc, doc, updateDoc, deleteDoc, arrayUnion, arrayRemove, getDoc, where, getDocs, limit, startAfter, increment, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
 
 // ---------- Cloudinary ----------
 window.CLOUDINARY_CONFIG = {
@@ -18,16 +19,23 @@ window.CLOUDINARY_CONFIG = {
 // Do not submit while the public URL is missing or inaccessible.
 const PUBLIC_PRIVACY_POLICY_URL = "https://sudiptak503-maker.github.io/Vibely-privacy-policy/";
 
-// ---------- Firebase ----------
+// ---------- Firebase (Play Store Project: vibley-7b538) ----------
 const firebaseConfig = {
-  apiKey: "AIzaSyD5ZsNOaprK3pJafOmRZYbC-s-HLAK-Msg",
-  authDomain: "insta-story-da3ac.firebaseapp.com",
-  projectId: "insta-story-da3ac",
-  storageBucket: "insta-story-da3ac.firebasestorage.app",
-  messagingSenderId: "65354990535",
-  appId: "1:65354990535:web:f8ae3a7a51ff929f108fe2"
+  apiKey: "AIzaSyCYVOXqxFph0cbFBbDdri8waxkH0JHUJxQ",
+  authDomain: "vibley-7b538.firebaseapp.com",
+  projectId: "vibley-7b538",
+  storageBucket: "vibley-7b538.firebasestorage.app",
+  messagingSenderId: "869349575157",
+  appId: "1:869349575157:web:addca0fdf36d62faca78bc",
+  measurementId: "G-J2K701L2W3"
 };
 const app = initializeApp(firebaseConfig);
+let analytics = null;
+isAnalyticsSupported().then((ok) => {
+  if (ok) {
+    try { analytics = getAnalytics(app); } catch (e) {}
+  }
+}).catch(() => {});
 const auth = getAuth(app);
 const db = getFirestore(app);
 enableIndexedDbPersistence(db).catch(()=>{});
