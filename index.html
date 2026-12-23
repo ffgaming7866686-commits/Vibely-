@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Vibely — Connect &amp; Share</title>
+<meta name="theme-color" content="#140f07">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Vibely — Share Photos, Stories, Reels &amp; Connect with Friends">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="splash-screen">
+  <div class="splash-aura"></div>
+  <div class="splash-particles">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="splash-center splash-text-only">
+    <div class="splash-wordmark" aria-label="Vibely">
+      <span style="--i:0">V</span><span style="--i:1">i</span><span style="--i:2">b</span><span style="--i:3">e</span><span style="--i:4">l</span><span style="--i:5">y</span>
+    </div>
+    <div class="splash-underline"></div>
+    <div class="splash-tagline">CONNECT • CREATE • SHINE</div>
+    <div class="splash-loader-track"><div class="splash-loader-bar"></div></div>
+  </div>
+</div>
+
+<!-- PROFESSIONAL OFFLINE SCREEN -->
+<div id="offline-screen" role="alertdialog" aria-modal="true" aria-labelledby="offline-title">
+  <div class="offline-card">
+    <div class="offline-icon-wrap">
+      <div class="offline-pulse-ring"></div>
+      <div class="offline-icon-circle">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f6dc7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="2" y1="2" x2="22" y2="22"></line>
+          <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+          <path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path>
+          <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path>
+          <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path>
+          <path d="M5 13a10 10 0 0 1 5.24-2.76"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+    </div>
+    <div id="offline-title" class="offline-title">No Internet Connection</div>
+    <p class="offline-msg-en">Turn on Mobile Data or Wi-Fi to continue.</p>
+    <div id="offline-status-pill" class="offline-status-pill">
+      <span class="offline-dot"></span>
+      <span id="offline-status-text">Offline • Turn on internet</span>
+    </div>
+    <button type="button" id="offline-retry-btn" class="offline-retry-btn" onclick="window.vbRetryConnection()">Try Again</button>
+    <button type="button" id="offline-open-library-btn" class="offline-mode-btn" onclick="if(window.vbOffline){window.vbOffline.openDrawer();}else{alert('Offline library is loading, please try again.');}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      <span>Watch Offline Videos (<span id="offline-saved-count-label">0</span>)</span>
+    </button>
+  </div>
+</div>
+
+<!-- APP SHUTDOWN / MAINTENANCE OVERLAY -->
+<div id="maintenance-screen" role="alertdialog" aria-modal="true" aria-labelledby="shutdown-screen-title">
+  <div class="shutdown-card">
+    <div class="shutdown-icon-wrap">
+      <div class="shutdown-icon-ring"></div>
+      <div class="shutdown-icon-circle">
+        <i class="fa-solid fa-power-off"></i>
+      </div>
+    </div>
+    <h2 id="shutdown-screen-title">App Temporarily Closed</h2>
+    <p id="shutdown-screen-message">The app is temporarily closed for scheduled maintenance. We will be back online shortly. Thank you for your patience!</p>
+    <div class="shutdown-status-pill">
+      <span class="offline-dot"></span>
+      <span>Maintenance Mode • App Shutdown Active</span>
+    </div>
+    <button type="button" id="shutdown-check-btn" class="shutdown-primary-btn" onclick="window.vbCheckShutdownStatus()">
+      <i class="fa-solid fa-rotate"></i> Check Again
+    </button>
+    <button type="button" id="shutdown-admin-login-btn" class="shutdown-ghost-btn" onclick="window.vbOpenAdminLoginFromShutdown()">
+      <i class="fa-solid fa-shield-halved"></i> Admin Login
+    </button>
+    <button type="button" id="shutdown-close-preview-btn" class="shutdown-ghost-btn hidden" onclick="window.vbCloseShutdownPreview()">
+      <i class="fa-solid fa-xmark"></i> Close Admin Preview
+    </button>
+  </div>
+</div>
+
+<!-- ADMIN SHUTDOWN FLOATING ALERT BANNER -->
+<div id="admin-shutdown-banner" onclick="navigateTo('admin-panel'); setTimeout(()=>window.showAdminSection('shutdown'), 120);">
+  <i class="fa-solid fa-power-off"></i>
+  <span>App Shutdown ON (Admin Mode) • Manage</span>
+</div>
+
+<div id="toast-container"></div>
+<div id="global-loader" class="hidden"><div class="spinner"></div><p id="loader-text">Loading...</p></div>
+
+<!-- NON-BLOCKING INSTAGRAM-STYLE BACKGROUND UPLOAD TRAY -->
+<div id="vb-upload-tray" aria-live="polite"></div>
+
+<div id="pro-confirm-modal" class="pro-modal-overlay">
+<div class="pro-modal-box">
+<div class="pro-msg"><h3 id="pro-title">Confirm Action</h3></div>
+<div class="pro-btns">
+<button id="pro-yes">Yes</button>
+<button id="pro-no" onclick="document.getElementById('pro-confirm-modal').classList.remove('show')">Cancel</button>
+</div>
+</div>
+</div>
+
+<!-- ================= AUTH SCREEN (GUEST-FRIENDLY + DIRECT PRIVACY POLICY) ================= -->
+<div id="auth-screen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="auth-brand-title">
+<div class="auth-box">
+<button type="button" id="vb-auth-guest-close" class="vb-auth-close-btn" aria-label="Continue browsing as guest" onclick="window.vbCloseAuthModal && window.vbCloseAuthModal()"><i class="fa-solid fa-xmark"></i></button>
+<h2 id="auth-brand-title">Vibely</h2>
+<p id="auth-subtitle">Log in to your account</p>
+<div class="input-group"><input type="email" id="auth-email" placeholder="Email Address" autocomplete="email"></div>
+<div class="input-group"><input type="password" id="auth-password" placeholder="Password" autocomplete="current-password"></div>
+<div class="input-group" id="name-group" style="display:none;"><input type="text" id="auth-name" placeholder="Full Name" autocomplete="name"></div>
+<button type="button" class="auth-btn" id="auth-btn">Log In</button>
+<div class="toggle-auth" id="toggle-auth">Don't have an account? <span>Sign Up</span></div>
+<button type="button" id="vb-auth-skip-btn" class="vb-auth-guest-btn" onclick="window.vbCloseAuthModal && window.vbCloseAuthModal()">Continue Browsing as Guest</button>
+<p class="auth-legal" data-vb-policy-direct="1">By continuing, you agree to our <a href="#terms-modal" role="button" onclick="event.preventDefault(); var m = document.getElementById('terms-modal'); if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; m.style.opacity = '1'; m.style.pointerEvents = 'auto'; m.style.zIndex = '2147483000'; } return false;">Terms</a> &amp; <a href="https://sudiptak503-maker.github.io/Vibely-privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
+</div>
+</div>
+
+<div id="main-app" class="hidden">
+<!-- HOME -->
+<div id="home-page" class="page active">
+<div class="top-bar vb-home-topbar">
+<h2 onclick="navigateTo('home')">Vibely</h2>
+<div class="vb-topbar-actions" role="toolbar" aria-label="Quick actions">
+<button type="button" class="vb-top-icon-btn vb-top-gold" aria-label="Creator Missions" title="Creator Missions" onclick="window.openWeeklyMissionShortcut()"><i class="fa-solid fa-trophy"></i><span id="vb-mission-dot" class="vb-mission-ready-dot"></span></button>
+<button type="button" class="vb-top-icon-btn" aria-label="Toggle Dark Mode" title="Toggle Dark / Light Mode" onclick="window.vbToggleDarkMode()"><i id="vb-theme-icon" class="fa-regular fa-moon"></i></button>
+<button type="button" class="vb-top-icon-btn" aria-label="Notifications" title="Notifications" onclick="navigateTo('notifications')"><i class="fa-regular fa-bell"></i><span id="top-notif-badge" class="vb-top-badge"></span></button>
+<button type="button" class="vb-top-icon-btn" aria-label="Messages" title="Messages" onclick="navigateTo('messages')"><i class="fa-brands fa-facebook-messenger"></i></button>
+</div>
+</div>
+<div class="story-container" id="story-container"></div>
+<div id="vibely-home-ads"></div>
+<div class="feed-container" id="home-feed"></div>
+</div>
+
+<!-- REELS -->
+<div id="reels-page" class="page" style="height:100vh;overflow:hidden;background:#0a0a15;position:relative;">
+<div class="top-bar reels-topbar vb-reels-nav-topbar">
+<button type="button" class="vb-reels-back-btn" aria-label="Back to Home" title="Back to Home" onclick="navigateTo('home')">
+<i class="fa-solid fa-arrow-left"></i>
+</button>
+<div class="vb-reels-tab-group" role="tablist" aria-label="Reels Feed">
+  <button type="button" id="reels-tab-foryou" class="vb-reels-tab active" onclick="window.vbSwitchReelsTab('foryou')">For You</button>
+  <button type="button" id="reels-tab-following" class="vb-reels-tab" onclick="window.vbSwitchReelsTab('following')">Following</button>
+</div>
+<button type="button" id="reels-tab-offline" class="vb-reels-offline-tab" aria-label="Offline Videos" title="Offline Videos" onclick="window.vbOpenOfflineFromReels()">
+  <i class="fa-solid fa-cloud-arrow-down"></i>
+  <span>Offline</span>
+  <span id="vb-reels-offline-badge" class="vb-reels-offline-badge">0</span>
+</button>
+</div>
+<div id="reels-feed-container"></div>
+</div>
+
+<!-- EXPLORE -->
+<div id="explore-page" class="page">
+<div class="top-bar"><h2>Explore</h2></div>
+<div class="explore-search">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input type="text" id="exploreSearch" placeholder="Search users..." oninput="searchUsers()">
+</div>
+<div class="explore-grid profile-grid hidden" id="explore-grid"></div>
+<div id="explore-default" style="padding:16px;">
+<p style="font-size:12.5px;color:#8892a6;text-align:center;padding:18px;">Search creators, posts &amp; reels</p>
+</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notifications-page" class="page">
+<div class="top-bar"><h2>Notifications</h2></div>
+<div class="list-container" id="notifications-list"></div>
+</div>
+
+<!-- MESSAGES -->
+<div id="messages-page" class="page">
+<div class="top-bar">
+<i class="fa-solid fa-arrow-left header-icon" onclick="navigateTo('home')"></i>
+<h2 style="font-size:1.2rem;flex:1;margin-left:16px;">Messages</h2>
+</div>
+<div class="explore-search" style="border-bottom:none;">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input type="text" id="messageSearch" placeholder="Search username or name to chat..." oninput="searchMessageUsers()">
+</div>
+<div class="list-container" id="messages-user-list"></div>
+</div>
+
+<!-- CHAT -->
+<div id="chat-page" class="page" style="background:#f8fafc;">
+<div class="top-bar">
+<i class="fa-solid fa-arrow-left header-icon" onclick="navigateTo('messages')"></i>
+<div class="vb-chat-head-av-wrap" style="cursor:pointer;" onclick="window.vbHandleAvatarClick && window.vbHandleAvatarClick(window.actChatU, event)">
+  <img id="chat-user-avatar" src="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+  <span id="chat-user-active-dot" class="vb-active-dot hidden"></span>
+</div>
+<div style="flex:1;min-width:0;margin-left:10px;cursor:pointer;" onclick="window.vbHandleNameClick && window.vbHandleNameClick(window.actChatU, event)">
+  <h2 id="chat-user-name" style="font-size:0.98rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">User</h2>
+  <div id="chat-user-status" style="font-size:11px;color:#8892a6;font-weight:500;">Vibely Chat</div>
+</div>
+<i class="fa-solid fa-flag header-icon" onclick="reportUserFromChat()" style="color:#ef4444;"></i>
+</div>
+<div class="chat-messages-area" id="chat-messages-area"></div>
+<div class="vb-chat-quick-replies" id="vb-chat-quick-replies">
+  <button type="button" onclick="window.vbInstantQuickReply('Hi 👋')">Hi 👋</button>
+  <button type="button" onclick="window.vbInstantQuickReply('Awesome 🔥')">Awesome 🔥</button>
+  <button type="button" onclick="window.vbInstantQuickReply('Thanks ❤️')">Thanks ❤️</button>
+  <button type="button" onclick="window.vbInstantQuickReply('Haha 😂')">Haha 😂</button>
+</div>
+<div id="vb-voice-rec-bar" class="vb-voice-rec-bar hidden">
+  <button type="button" class="vb-vr-cancel" onclick="window.vbCancelVoiceRecord && window.vbCancelVoiceRecord()" aria-label="Cancel recording"><i class="fa-solid fa-trash"></i></button>
+  <div class="vb-vr-status"><span class="vb-vr-dot"></span> Recording <b id="vb-voice-rec-timer">0:00</b></div>
+  <button type="button" class="vb-vr-send" onclick="window.vbFinishVoiceRecord && window.vbFinishVoiceRecord()" aria-label="Send voice message"><i class="fa-solid fa-paper-plane"></i> Send</button>
+</div>
+<div class="chat-input-area">
+  <input type="file" id="vb-chat-media-input" accept="image/*,video/*" style="display:none;" onchange="window.vbHandleChatMediaPick && window.vbHandleChatMediaPick(this)">
+  <input type="file" id="vb-chat-audio-fallback" accept="audio/*" style="display:none;" onchange="window.vbHandleAudioFileFallback && window.vbHandleAudioFileFallback(this)">
+  <button type="button" class="vb-chat-tool-btn" aria-label="Send photo or video from gallery" title="Photo / Video" onclick="document.getElementById('vb-chat-media-input').click()"><i class="fa-regular fa-image"></i></button>
+  <button type="button" class="vb-chat-tool-btn" aria-label="Send voice message" title="Voice Message" onclick="window.vbStartVoiceRecord && window.vbStartVoiceRecord()"><i class="fa-solid fa-microphone"></i></button>
+  <input type="text" id="chat-input" placeholder="Message..." autocomplete="off">
+  <button type="button" id="vb-chat-send-btn" aria-label="Send message" onclick="window.vbHandleChatSendBtn()"><i class="fa-solid fa-paper-plane"></i></button>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile-page" class="page">
+<div class="top-bar">
+<h2 id="profile-top-name" style="font-size:1.2rem;">Profile</h2>
+<i class="fa-solid fa-bars header-icon" id="profile-menu-icon" style="display:none;" onclick="openProfileMenu()"></i>
+</div>
+<div class="profile-header">
+<div class="profile-avatar-container">
+<div class="profile-avatar" style="cursor:pointer;" onclick="window.vbHandleProfileAvatarClick && window.vbHandleProfileAvatarClick(event)"><img id="profile-page-avatar" src="https://picsum.photos/200" alt="profile" onerror="this.src='https://picsum.photos/200'"></div>
+<input type="file" id="avatarUpload" accept="image/*" style="display:none;" onchange="uploadNewAvatar()">
+<button class="edit-avatar-btn" id="edit-avatar-btn" onclick="event.stopPropagation();document.getElementById('avatarUpload').click()"><i class="fa-solid fa-camera"></i></button>
+<div id="vb-profile-online-badge" class="vb-profile-online-badge hidden" aria-label="Online now"><span class="vb-online-pulse"></span> Online</div>
+</div>
+<div class="profile-stats">
+<div onclick="window.switchProfileTab && window.switchProfileTab('posts')"><span id="stat-posts">0</span>Posts</div>
+<div onclick="openFollowList('followers')"><span id="stat-followers">0</span>Followers</div>
+<div onclick="openFollowList('following')"><span id="stat-following">0</span>Following</div>
+</div>
+</div>
+<div class="profile-bio">
+<h3 id="profile-name">My Profile</h3>
+<div class="bio-text" id="profile-bio-text">Welcome to my profile</div>
+</div>
+<div class="profile-actions" id="profile-action-container">
+<button class="action-btn" onclick="window.openEditProfile()">Edit Profile</button>
+<button id="adminPanelBtn" class="action-btn" style="background:#ef4444;color:#fff;display:none;" onclick="navigateTo('admin-panel')"><i class="fa-solid fa-shield-halved"></i> Admin Panel</button>
+</div>
+<div id="vb-profile-level-card" class="vb-level-card"></div>
+<div id="profile-highlights-bar" class="vb-highlights-bar hidden"></div>
+<div class="profile-tabs" id="custom-profile-tabs">
+<div class="profile-tab active" id="tab-posts" onclick="window.switchProfileTab('posts')"><i class="fa-solid fa-table-cells"></i></div>
+<div class="profile-tab" id="tab-reels" onclick="window.switchProfileTab('reels')"><i class="fa-solid fa-film"></i></div>
+</div>
+<div class="profile-grid" id="profile-posts"></div>
+<div class="profile-grid hidden" id="profile-reels"></div>
+</div>
+
+<!-- PROFILE MENU MODAL -->
+<div id="profile-menu-modal" class="modal-overlay hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Menu</div>
+<button class="modal-option-btn" onclick="window.vbOpenCloseFriendsModal()"><i class="fa-solid fa-star" style="width:22px;color:#22c55e;"></i> Close Friends (Green Story)</button>
+<button class="modal-option-btn" onclick="window.vbToggleDarkMode(); closeModals();"><i class="fa-solid fa-circle-half-stroke" style="width:22px;color:#c59b27;"></i> Switch Dark / Light Mode</button>
+<button class="modal-option-btn" onclick="closeModals(); if(window.vbOffline) window.vbOffline.openDrawer();"><i class="fa-solid fa-cloud-arrow-down" style="width:22px;color:#10b981;"></i> Offline Videos <span id="vb-menu-offline-count" style="margin-left:auto;font-size:11px;font-weight:700;color:#10b981;"></span></button>
+<button class="modal-option-btn" onclick="window.openBlockedUsers()"><i class="fa-solid fa-user-slash" style="width:22px;color:#ef4444;"></i> Blocked Users / Unblock</button>
+<button class="modal-option-btn" onclick="openAboutApp()"><i class="fa-solid fa-circle-info" style="width:22px;color:#c59b27;"></i> About Vibely</button>
+<button class="modal-option-btn" onclick="openPrivacyPolicy()"><i class="fa-solid fa-shield-halved" style="width:22px;color:#c59b27;"></i> Privacy Policy</button>
+<button class="modal-option-btn" onclick="openTermsOfService()"><i class="fa-solid fa-file-contract" style="width:22px;color:#c59b27;"></i> Terms of Service</button>
+<button class="modal-option-btn" onclick="openCommunityGuidelines()"><i class="fa-solid fa-users" style="width:22px;color:#c59b27;"></i> Community Guidelines</button>
+<button class="modal-option-btn" onclick="openChildSafety()"><i class="fa-solid fa-child" style="width:22px;color:#c59b27;"></i> Child Safety Policy</button>
+<button class="modal-option-btn" onclick="openContactUs()"><i class="fa-solid fa-envelope" style="width:22px;color:#c59b27;"></i> Contact Us</button>
+<button class="modal-option-btn" onclick="openDeleteAccount()" style="color:#ef4444;"><i class="fa-solid fa-user-xmark" style="width:22px;"></i> Delete Account</button>
+<button class="modal-option-btn" onclick="window.askLogout()" style="color:#ef4444;border-top:1px solid #eef2f7;margin-top:6px;">
+<i class="fa-solid fa-right-from-bracket" style="width:22px;"></i> Log Out
+</button>
+</div>
+</div>
+
+<!-- BLOCKED USERS MODAL -->
+<div id="blocked-users-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+ <div class="modal-content" onclick="event.stopPropagation()">
+  <div class="modal-title">Blocked Users</div>
+  <p style="font-size:12px;color:#8892a6;margin-bottom:12px;text-align:left;">Unblock a user to allow their profile and messages again.</p>
+  <div id="blocked-users-list" class="list-container" style="text-align:left;"></div>
+  <button class="publish-btn" style="margin-top:14px;" onclick="closeModals()">Close</button>
+ </div>
+</div>
+
+<!-- ============ LEGAL MODALS ============ -->
+<div id="about-app-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content legal-modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">About Vibely</div>
+<div class="legal-content">
+<p><strong>Vibely</strong> is a social platform that lets you share your stories, photos, and reels with friends and creators everywhere.</p>
+<h4>Version</h4>
+<p>V1.01 (1.0.1)</p>
+<h4>Features</h4>
+<ul>
+<li>Share Photos, Stories, Highlights &amp; Reels</li>
+<li>Close Friends stories &amp; 24-hour Music Notes</li>
+<li>Smart Video Cache &amp; Offline Video Playback</li>
+<li>Direct messaging &amp; live notifications</li>
+<li>Creator Tasks, Levels &amp; Virtual Coins</li>
+</ul>
+<p style="margin-top:14px;font-size:12px;color:#8892a6;">© 2026 Vibely. All rights reserved.</p>
+</div>
+<button class="publish-btn" style="margin-top:16px;" onclick="closeModals()">Close</button>
+</div>
+</div>
+
+<div id="privacy-policy-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content legal-modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Privacy Policy</div>
+<a class="action-btn" href="https://sudiptak503-maker.github.io/Vibely-privacy-policy/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px;text-decoration:none;"><i class="fa-solid fa-up-right-from-square"></i> Open Official Privacy Policy</a>
+<div class="legal-content">
+<p><strong>Last Updated:</strong> December 2026</p>
+<p>Vibely ("we", "our", "us") respects your privacy. This Privacy Policy explains how we collect, use, and protect your information when you use Vibely.</p>
+<h4>1. Information We Collect</h4>
+<ul>
+<li><strong>Account info:</strong> Name and email address (optional for guest browsing; required only when creating an account)</li>
+<li><strong>Profile:</strong> Bio, profile photo, and preferences</li>
+<li><strong>Content:</strong> Posts, stories, reels, comments, notes, and messages you choose to share</li>
+<li><strong>Usage Info:</strong> Basic app activity, virtual points/levels, and diagnostic logs to keep the platform safe and smooth</li>
+</ul>
+<h4>2. How We Use Your Info</h4>
+<ul>
+<li>To provide, personalize, and improve Vibely features</li>
+<li>To connect you with friends and creators</li>
+<li>To maintain platform safety, moderate reports, and prevent spam or abuse</li>
+<li>To respond to user support inquiries</li>
+</ul>
+<h4>3. Data Sharing</h4>
+<p>We do NOT sell your personal data. We work only with trusted infrastructure and service providers (Firebase for authentication and database, Cloudinary and Cloudflare media delivery for hosting, and third-party ad partners) under strict data protection standards.</p>
+<h4>4. Your Rights</h4>
+<ul>
+<li>Browse public feeds as a guest without creating an account</li>
+<li>Access, edit, or delete your profile, posts, reels, and comments anytime</li>
+<li>Permanently delete your account directly from Profile → Menu → Delete Account</li>
+<li>Read the full policy anytime at <a href="https://sudiptak503-maker.github.io/Vibely-privacy-policy/" target="_blank" rel="noopener noreferrer">Vibely Privacy Policy</a> or contact <a href="mailto:sudipta@gmail.com">sudipta@gmail.com</a></li>
+</ul>
+<h4>5. Data Retention &amp; Deletion</h4>
+<p>When you delete your account, your profile, posts, stories, reels, and notifications are permanently removed. Limited moderation or safety records may be retained briefly where required for abuse prevention or legal compliance. You can also contact our support team for additional data removal assistance.</p>
+<h4>6. Data Security</h4>
+<p>We protect your data using HTTPS encryption in transit and secure access controls across our cloud infrastructure. While we work hard to safeguard your information, no internet service can guarantee 100% absolute security.</p>
+<h4>7. Children's Privacy</h4>
+<p>Vibely is not intended for children under 13. We do not knowingly collect data from children under 13. If you believe a child has provided us data, contact us immediately.</p>
+<h4>8. Changes</h4>
+<p>We may update this policy as Vibely evolves. Continued use of the app means you accept the updated policy.</p>
+<h4>9. Contact</h4>
+<p>Email: <a href="mailto:sudipta@gmail.com">sudipta@gmail.com</a></p>
+</div>
+<button class="publish-btn" style="margin-top:16px;" onclick="closeModals()">Close</button>
+</div>
+</div>
+
+<div id="terms-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content legal-modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Terms of Service</div>
+<div class="legal-content">
+<p><strong>Last Updated:</strong> December 2026</p>
+<p>By using Vibely, you agree to these Terms.</p>
+<h4>1. Eligibility</h4>
+<p>You must be at least 13 years old to use Vibely.</p>
+<h4>2. Your Account</h4>
+<p>You are responsible for keeping your password secure and for all activity on your account.</p>
+<h4>3. Acceptable Use</h4>
+<p>You agree NOT to post or share:</p>
+<ul>
+<li>Nudity, sexual content, or pornography</li>
+<li>Violence, threats, or harassment</li>
+<li>Hate speech or discrimination</li>
+<li>Content promoting self-harm or terrorism</li>
+<li>Spam, scams, or misleading info</li>
+<li>Copyrighted content you don't own</li>
+<li>Content involving minors inappropriately</li>
+</ul>
+<h4>4. Content Ownership</h4>
+<p>You own the content you post. By posting, you grant Vibely a non-exclusive license to display and distribute it within the app.</p>
+<h4>5. Reporting & Moderation</h4>
+<p>Users can report content. We may remove content and suspend accounts that violate these Terms.</p>
+<h4>6. Termination</h4>
+<p>We may suspend or terminate your account at any time for violating these Terms.</p>
+<h4>7. Disclaimer</h4>
+<p>Vibely is provided "as is". We are not responsible for user-generated content.</p>
+<h4>8. Contact</h4>
+<p>Email: <a href="mailto:sudipta@gmail.com">sudipta@gmail.com</a></p>
+</div>
+<button class="publish-btn" style="margin-top:16px;" onclick="closeModals()">Close</button>
+</div>
+</div>
+
+<div id="community-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content legal-modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Community Guidelines</div>
+<div class="legal-content">
+<p>To keep Vibely safe and welcoming, follow these rules:</p>
+<h4>✅ Do</h4>
+<ul>
+<li>Be respectful and kind</li>
+<li>Post original content</li>
+<li>Report harmful content</li>
+<li>Respect others' privacy</li>
+</ul>
+<h4>❌ Don't</h4>
+<ul>
+<li>Post nudity or sexual content</li>
+<li>Harass, bully, or threaten others</li>
+<li>Share hate speech or violence</li>
+<li>Impersonate others</li>
+<li>Post copyrighted content without permission</li>
+<li>Spam or use bots</li>
+<li>Share content involving child abuse (zero tolerance)</li>
+</ul>
+<h4>🚨 Consequences</h4>
+<p>Violations may result in content removal, account suspension, or permanent ban. Severe violations (like child exploitation) will be reported to law enforcement.</p>
+</div>
+<button class="publish-btn" style="margin-top:16px;" onclick="closeModals()">Close</button>
+</div>
+</div>
+
+<div id="child-safety-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content legal-modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Child Safety Policy</div>
+<div class="legal-content">
+<p>Vibely has zero tolerance for child sexual abuse and exploitation (CSAE).</p>
+<h4>Our Commitment</h4>
+<ul>
+<li>We strictly prohibit any content that sexualizes minors</li>
+<li>We report all CSAM (Child Sexual Abuse Material) to authorities</li>
+<li>We cooperate fully with law enforcement</li>
+<li>Accounts found sharing such content are immediately terminated</li>
+</ul>
+<h4>Report It</h4>
+<p>If you encounter any content that endangers a child, report it immediately via the in-app report button or email us at:</p>
+<p><a href="mailto:sudipta@gmail.com">sudipta@gmail.com</a></p>
+<h4>Parental Controls</h4>
+<p>Vibely is for users 13+. Parents should monitor their children's online activity.</p>
+</div>
+<button class="publish-btn" style="margin-top:16px;" onclick="closeModals()">Close</button>
+</div>
+</div>
+
+<div id="contact-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content legal-modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Contact Us</div>
+<div class="legal-content">
+<p>We're here to help!</p>
+<h4>Support</h4>
+<p>Email: <a href="mailto:sudipta@gmail.com">sudipta@gmail.com</a></p>
+<h4>Child Safety</h4>
+<p>Email: <a href="mailto:sudipta@gmail.com">sudipta@gmail.com</a></p>
+<h4>Report Abuse</h4>
+<p>Use the in-app report button on any post, reel, or story.</p>
+<h4>Business</h4>
+<p>Email: <a href="mailto:startvcorporation786@gmail.com">startvcorporation786@gmail.com</a></p>
+</div>
+<button class="publish-btn" style="margin-top:16px;" onclick="closeModals()">Close</button>
+</div>
+</div>
+
+<!-- DELETE ACCOUNT MODAL -->
+<div id="delete-account-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content legal-modal-content" onclick="event.stopPropagation()">
+<div class="modal-title" style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Delete Account</div>
+<div class="legal-content">
+<p><strong>Warning:</strong> This action is permanent and cannot be undone.</p>
+<p>For your account security, you may be asked to sign in again before permanent deletion completes.</p>
+<p>Deleting your account will permanently remove:</p>
+<ul>
+<li>Your profile and personal info</li>
+<li>All your posts, stories, and reels</li>
+<li>Your messages and comments</li>
+<li>Your followers and following lists</li>
+<li>All your data from our servers</li>
+</ul>
+<p style="color:#ef4444;font-weight:600;">⚠️ This cannot be reversed. Please be absolutely sure.</p>
+<div class="edit-field" style="margin-top:14px;">
+<label>Type "DELETE" to confirm</label>
+<input type="text" id="delete-confirm-input" placeholder="DELETE">
+</div>
+<button class="publish-btn" style="background:#ef4444;box-shadow:0 8px 20px rgba(239,68,68,.3);" onclick="confirmDeleteAccount()">
+<i class="fa-solid fa-user-xmark"></i> Permanently Delete Account
+</button>
+<button class="action-btn" style="width:100%;margin-top:10px;" onclick="closeModals()">Cancel</button>
+</div>
+</div>
+</div>
+
+<!-- REPORT MODAL -->
+<div id="report-modal" class="modal-overlay center hidden" onclick="if(event.target===this) closeReportModal()">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title" style="color:#ef4444;display:flex;justify-content:space-between;align-items:center;">
+<span><i class="fa-solid fa-flag"></i> Report Content</span>
+<i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="closeReportModal()"></i>
+</div>
+<p style="font-size:12.5px;color:#8892a6;margin-bottom:16px;text-align:left;">Help us keep Vibely safe. Why are you reporting this?</p>
+<div id="report-reasons"></div>
+<button id="report-submit-btn" class="publish-btn" style="background:#ef4444 !important;color:#fff !important;box-shadow:0 8px 20px rgba(239,68,68,.3);margin-top:10px;" onclick="submitReport()" disabled>Submit Report</button>
+<button type="button" class="action-btn" style="width:100%;margin-top:8px;" onclick="closeReportModal()">Cancel</button>
+</div>
+</div>
+
+<!-- POST MENU (Report/Delete) -->
+<div id="post-menu-modal" class="modal-overlay hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Post Options</div>
+<button id="post-menu-report" class="modal-option-btn" style="color:#ef4444;"><i class="fa-solid fa-flag" style="width:22px;"></i> Report Post</button>
+<button id="post-menu-delete" class="modal-option-btn" style="color:#ef4444;display:none;"><i class="fa-regular fa-trash-can" style="width:22px;"></i> Delete Post</button>
+<button class="modal-option-btn" onclick="closeModals()" style="justify-content:center;color:#8892a6;">Cancel</button>
+</div>
+</div>
+
+<!-- STORY/REEL MENU -->
+<div id="content-menu-modal" class="modal-overlay hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Options</div>
+<button id="content-menu-report" class="modal-option-btn" style="color:#ef4444;"><i class="fa-solid fa-flag" style="width:22px;"></i> Report</button>
+<button id="content-menu-delete" class="modal-option-btn" style="color:#ef4444;display:none;"><i class="fa-regular fa-trash-can" style="width:22px;"></i> Delete</button>
+<button class="modal-option-btn" onclick="closeModals()" style="justify-content:center;color:#8892a6;">Cancel</button>
+</div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel-page" class="page" style="background:#f8fafc;">
+<div class="top-bar">
+<i class="fa-solid fa-arrow-left header-icon" onclick="navigateTo('profile')"></i>
+<h2 style="font-size:1.2rem;flex:1;margin-left:16px;color:#ef4444;">Admin Control</h2>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;padding:16px;border-bottom:1px solid #eef2f7;">
+<button class="action-btn primary" id="btn-admin-users" onclick="showAdminSection('users')">Users</button>
+<button class="action-btn" id="btn-admin-reports" onclick="showAdminSection('reports')">Reports <span id="reports-count-badge" style="background:#ef4444;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:4px;display:none;">0</span></button>
+<button class="action-btn" id="btn-admin-content" onclick="showAdminSection('content')">All Content</button>
+<button class="action-btn" id="btn-admin-shutdown" onclick="showAdminSection('shutdown')"><i class="fa-solid fa-power-off" style="color:#dc2626;"></i> App Shutdown</button>
+</div>
+<div id="admin-sec-users" class="admin-sec" style="padding:16px;"><div class="list-container" id="admin-user-list"></div></div>
+<div id="admin-sec-reports" class="admin-sec" style="padding:16px;display:none;"><div id="admin-reports-list"></div></div>
+<div id="admin-sec-content" class="admin-sec" style="padding:16px;display:none;">
+<div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+<button class="action-btn primary" id="admin-content-tab-posts" onclick="adminLoadContent('posts')">Posts</button>
+<button class="action-btn" id="admin-content-tab-stories" onclick="adminLoadContent('stories')">Stories</button>
+<button class="action-btn" id="admin-content-tab-reels" onclick="adminLoadContent('reels')">Reels</button>
+</div>
+<div id="admin-content-list"></div>
+</div>
+<div id="admin-sec-shutdown" class="admin-sec" style="padding:16px;display:none;">
+  <div class="vb-admin-card">
+    <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px;color:#1a1a2e;">
+      <i class="fa-solid fa-power-off" style="color:#dc2626;"></i> App Shutdown Control
+    </h3>
+    <div id="vb-shutdown-status-box" class="vb-shutdown-status-box is-live">
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;">Current App Status</div>
+        <div id="vb-shutdown-status-label" style="font-size:16px;font-weight:800;color:#059669;margin-top:2px;">🟢 APP LIVE (Online)</div>
+      </div>
+      <i id="vb-shutdown-status-icon" class="fa-solid fa-circle-check" style="font-size:28px;color:#059669;"></i>
+    </div>
+    <button type="button" id="vb-shutdown-toggle-btn" class="vb-shutdown-toggle-btn turn-off" onclick="window.vbToggleAppShutdown()">
+      <i class="fa-solid fa-power-off"></i> Shutdown App Now
+    </button>
+    <p style="font-size:12px;color:#64748b;line-height:1.5;margin-bottom:14px;">
+      When Shutdown is active, regular users will see the maintenance notice below and cannot use the app. Admin accounts retain full access to the app and Admin Panel.
+    </p>
+    <label for="vb-shutdown-title-input">Shutdown Title</label>
+    <input type="text" id="vb-shutdown-title-input" maxlength="80" placeholder="App Temporarily Closed">
+    <label for="vb-shutdown-msg-input">Shutdown Notice Message (Visible to Users)</label>
+    <textarea id="vb-shutdown-msg-input" rows="4" style="width:100%;padding:12px;border:1px solid #e5e7f3;border-radius:10px;margin:6px 0 10px;font-family:'Poppins',sans-serif;font-size:13px;" placeholder="The app is temporarily under maintenance..."></textarea>
+    <div style="font-size:11.5px;font-weight:700;color:#7d715c;margin-bottom:4px;">Quick Presets:</div>
+    <div class="vb-preset-row">
+      <button type="button" class="vb-preset-chip" onclick="window.vbApplyShutdownPreset('maintenance')">🔧 Maintenance</button>
+      <button type="button" class="vb-preset-chip" onclick="window.vbApplyShutdownPreset('update')">🚀 New Update</button>
+      <button type="button" class="vb-preset-chip" onclick="window.vbApplyShutdownPreset('server')">⚡ Server Upgrade</button>
+      <button type="button" class="vb-preset-chip" onclick="window.vbApplyShutdownPreset('emergency')">🛑 Emergency Stop</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="publish-btn" style="flex:1.2;" onclick="window.vbSaveShutdownMessage()">
+        <i class="fa-solid fa-floppy-disk"></i> Save Message
+      </button>
+      <button type="button" class="vb-preset-chip" style="flex:1;padding:12px;border-radius:12px;font-size:13px;" onclick="window.vbPreviewShutdownScreen()">
+        <i class="fa-regular fa-eye"></i> Preview Screen
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav-bar">
+<button class="nav-item active" data-page="home" onclick="navigateTo('home')"><i class="fa-solid fa-house"></i></button>
+<button class="nav-item" data-page="reels" onclick="navigateTo('reels')"><i class="fa-solid fa-clapperboard"></i></button>
+<button class="nav-item upload-btn-nav" onclick="openUploadMenu()"><i class="fa-regular fa-square-plus"></i></button>
+<button class="nav-item" data-page="explore" onclick="navigateTo('explore')"><i class="fa-solid fa-magnifying-glass"></i></button>
+<button class="nav-item" data-page="profile" onclick="viewProfile()"><i class="fa-regular fa-circle-user"></i></button>
+</div>
+
+<!-- POST VIEWER MODAL -->
+<div id="post-viewer-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()" style="padding:0;overflow:hidden;border-radius:20px;background:#fff;">
+<div class="post-header" style="border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;">
+<div class="post-user-info" id="pv-user-info" style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;"></div>
+<div style="display:flex;gap:14px;">
+<i class="fa-solid fa-ellipsis" id="pv-menu-btn" style="font-size:18px;cursor:pointer;color:#8892a6;"></i>
+<i class="fa-solid fa-xmark" style="font-size:20px;cursor:pointer;color:#8892a6;" onclick="closeModals()"></i>
+</div>
+</div>
+<div id="pv-media" style="background:#0a0a15;max-height:50vh;display:flex;justify-content:center;align-items:center;position:relative;"></div>
+<div class="post-actions" id="pv-actions" style="padding:12px 16px 16px;display:flex;gap:16px;font-size:24px;"></div>
+<div class="post-caption" id="pv-caption" style="text-align:left;padding:0 16px 16px;font-size:13px;line-height:1.5;"></div>
+</div>
+</div>
+
+<!-- UPLOAD MENU -->
+<div id="upload-menu-modal" class="modal-overlay hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Create</div>
+<button class="modal-option-btn" onclick="triggerFileSelect('post')"><i class="fa-solid fa-table-cells" style="color:#c59b27;"></i> New Post</button>
+<button class="modal-option-btn" onclick="triggerFileSelect('story')"><i class="fa-solid fa-circle-notch" style="color:#c59b27;"></i> New Story</button>
+<button class="modal-option-btn" onclick="window.triggerReelSelect()"><i class="fa-solid fa-film" style="color:#c59b27;"></i> New Reel</button>
+<input type="file" id="mediaFile" accept="video/*,image/*" style="display:none;" onchange="showPreviewModal()">
+</div>
+</div>
+
+<!-- FULL-SCREEN UPLOAD STUDIO (NO POPUP) -->
+<div id="preview-modal" class="modal-overlay vb-fullscreen-studio hidden">
+  <div class="vb-studio-shell" onclick="event.stopPropagation()">
+    <div class="vb-studio-topbar">
+      <button type="button" class="vb-studio-back-btn" aria-label="Back" onclick="closeModals()">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <div class="vb-studio-title" id="preview-title">New Post</div>
+      <button type="button" class="vb-studio-pub-mini" onclick="publishMedia()">Publish</button>
+    </div>
+    <div class="vb-studio-stage">
+      <div class="preview-container vb-studio-media" id="preview-container"></div>
+    </div>
+    <div class="vb-studio-controls">
+      <div id="vb-photo-filter-strip" class="vb-photo-filter-strip hidden"></div>
+      <div id="vb-story-cf-toggle-wrap" class="vb-story-cf-toggle hidden">
+        <span style="font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-star" style="color:#22c55e;"></i> Close Friends</span>
+        <label class="vb-switch">
+          <input type="checkbox" id="vb-story-cf-checkbox" onchange="window.vbStoryCloseFriendsOnly=this.checked;">
+          <span class="vb-slider"></span>
+        </label>
+      </div>
+      <div id="selected-music-container" style="display:none;" class="selected-music-badge">
+        <div style="display:flex;align-items:center;gap:6px;overflow:hidden;">
+          <i class="fas fa-music"></i> <span id="selected-music-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">Song Name</span>
+        </div>
+        <i class="fas fa-times-circle" style="cursor:pointer;font-size:16px;color:#ef4444;" onclick="removeSelectedMusic()"></i>
+      </div>
+      <div class="vb-studio-tool-row">
+        <button type="button" class="vb-studio-music-btn" onclick="openMusicModal()">
+          <i class="fas fa-music"></i> Add Music
+        </button>
+      </div>
+      <input type="text" class="vb-studio-caption" id="upload-caption" placeholder="Write a caption...">
+      <button type="button" class="publish-btn vb-studio-publish-btn" onclick="publishMedia()">
+        <i class="fa-solid fa-paper-plane" style="margin-right:6px;"></i> Publish Now
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MUSIC MODAL -->
+<div id="music-modal" class="modal-overlay vb-fullscreen-sheet hidden" style="z-index:2147482680;" onclick="if(event.target===this) closeMusicModal()">
+<div class="modal-content music-modal-content" onclick="event.stopPropagation()">
+<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
+<span><i class="fas fa-music"></i> Cloud Music Library <small id="music-count-pill" style="font-size:11px;color:#996515;font-weight:600;margin-left:4px;"></small></span>
+<i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="closeMusicModal()"></i>
+</div>
+
+<button class="modal-option-btn" onclick="document.getElementById('localAudioInput').click()" style="background:rgba(212,175,55,.08);color:#c59b27;justify-content:center;border-radius:12px;margin-bottom:16px;">
+<i class="fas fa-folder-open"></i> Use Your Own Audio
+</button>
+<input type="file" id="localAudioInput" accept="audio/*" style="display:none;" onchange="handleLocalAudioUpload(event)">
+<input type="text" class="edit-field" style="width:100%;padding:12px;margin-bottom:12px;" placeholder="Search music..." oninput="filterMusic(this.value)">
+<div id="music-list-container"></div>
+</div>
+</div>
+
+
+
+<!-- UNIVERSAL PHOTO & PROMOTION CROP MODAL -->
+<div id="photo-crop-modal" class="modal-overlay vb-fullscreen-sheet hidden" onclick="if(event.target===this) closePhotoCropper()">
+<div class="modal-content" onclick="event.stopPropagation()" style="max-width:370px;">
+<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
+<span id="photo-crop-title"><i class="fa-solid fa-crop-simple" style="color:#c59b27;margin-right:6px;"></i> Crop Photo</span>
+<i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="closePhotoCropper()"></i>
+</div>
+<div class="crop-ratio-row" id="photo-crop-ratios">
+<button type="button" class="crop-ratio-btn active" data-ratio="16:9" onclick="setPhotoCropRatio('16:9',this)">16:9 Banner</button>
+<button type="button" class="crop-ratio-btn" data-ratio="4:3" onclick="setPhotoCropRatio('4:3',this)">4:3 Card</button>
+<button type="button" class="crop-ratio-btn" data-ratio="1:1" onclick="setPhotoCropRatio('1:1',this)">1:1 Square</button>
+<button type="button" class="crop-ratio-btn" data-ratio="4:5" onclick="setPhotoCropRatio('4:5',this)">4:5 Portrait</button>
+</div>
+<div class="rect-crop-stage-wrap" id="photo-crop-stage">
+<canvas id="photo-crop-canvas" width="280" height="158"></canvas>
+</div>
+<p class="crop-hint"><i class="fa-solid fa-hand-pointer"></i> Drag to adjust &amp; pinch or slide to zoom</p>
+<div class="crop-zoom-row">
+<button type="button" class="crop-zoom-btn" onclick="stepPhotoCropZoom(-0.2)" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button>
+<input type="range" id="photo-crop-zoom" min="1" max="3.5" step="0.02" value="1">
+<button type="button" class="crop-zoom-btn" onclick="stepPhotoCropZoom(0.2)" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button>
+</div>
+<div class="crop-tool-row">
+<button type="button" onclick="rotatePhotoCrop()"><i class="fa-solid fa-rotate-right"></i> Rotate 90°</button>
+<button type="button" onclick="resetPhotoCrop()"><i class="fa-solid fa-arrows-rotate"></i> Reset</button>
+</div>
+<div style="display:flex;gap:10px;">
+<button type="button" class="action-btn" style="flex:1;" onclick="closePhotoCropper()">Cancel</button>
+<button type="button" class="publish-btn" style="flex:1.4;" onclick="confirmPhotoCrop()"><i class="fa-solid fa-check"></i> Crop &amp; Apply</button>
+</div>
+</div>
+</div>
+
+<!-- AVATAR CROP MODAL -->
+<div id="avatar-crop-modal" class="modal-overlay center hidden" onclick="if(event.target===this) closeAvatarCropper()">
+<div class="modal-content" onclick="event.stopPropagation()" style="max-width:360px;">
+<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
+<span><i class="fa-solid fa-crop-simple" style="color:#c59b27;margin-right:6px;"></i> Crop Profile Photo</span>
+<i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="closeAvatarCropper()"></i>
+</div>
+<div class="crop-stage-wrap" id="avatar-crop-stage">
+<canvas id="avatar-crop-canvas" width="260" height="260"></canvas>
+</div>
+<p class="crop-hint"><i class="fa-solid fa-hand-pointer"></i> Drag photo to move &amp; pinch or slide to zoom</p>
+<div class="crop-zoom-row">
+<button type="button" class="crop-zoom-btn" onclick="stepAvatarZoom(-0.2)" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button>
+<input type="range" id="avatar-crop-zoom" min="1" max="3.5" step="0.02" value="1">
+<button type="button" class="crop-zoom-btn" onclick="stepAvatarZoom(0.2)" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button>
+</div>
+<div class="crop-tool-row">
+<button type="button" onclick="rotateAvatarCrop()"><i class="fa-solid fa-rotate-right"></i> Rotate 90°</button>
+<button type="button" onclick="resetAvatarCrop()"><i class="fa-solid fa-arrows-rotate"></i> Reset</button>
+</div>
+<div style="display:flex;gap:10px;">
+<button type="button" class="action-btn" style="flex:1;" onclick="closeAvatarCropper()">Cancel</button>
+<button type="button" class="publish-btn" style="flex:1.4;" onclick="confirmAvatarCrop()"><i class="fa-solid fa-check"></i> Crop &amp; Save</button>
+</div>
+</div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div id="edit-profile-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Edit Profile</div>
+<div class="edit-field"><label>Name</label><input type="text" id="edit-name"></div>
+<div class="edit-field"><label>Bio</label><textarea id="edit-bio" rows="3"></textarea></div>
+<button class="publish-btn" onclick="saveProfile()">Save Changes</button>
+</div>
+</div>
+
+<!-- COMMENTS MODAL -->
+<div id="comments-modal" class="modal-overlay hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()" style="height:70vh;display:flex;flex-direction:column;padding:0;">
+<div style="padding:16px;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10;">
+<span style="font-size:16px;font-weight:700;">Comments</span>
+<i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="closeModals()"></i>
+</div>
+<div id="comments-list" style="flex:1;overflow-y:auto;padding:16px;text-align:left;font-size:13px;background:#fff;"></div>
+<div class="comment-input-area" style="display:flex;border-top:1px solid #eef2f7;padding:16px;background:#fff;align-items:center;">
+<img id="my-comment-avatar" src="https://picsum.photos/100" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:10px;">
+<input type="text" id="new-comment-text" placeholder="Add a comment..." style="flex:1;border:none;outline:none;background:transparent;font-size:14px;">
+<button id="post-comment-btn" style="background:linear-gradient(135deg,#a67c00 0%,#d4af37 45%,#f5d77f 65%,#b8860b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;border:none;font-weight:700;cursor:pointer;background-clip:text;">Post</button>
+</div>
+</div>
+</div>
+
+<!-- FOLLOW LIST MODAL -->
+<div id="follow-list-modal" class="modal-overlay center hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title" id="follow-list-title">Followers</div>
+<div class="viewers-list" id="follow-list-container"></div>
+</div>
+</div>
+
+<!-- SHARE MODAL -->
+<div id="share-modal" class="modal-overlay hidden" onclick="closeModals(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="share-header">Share</div>
+<button type="button" id="vb-share-to-story-btn" class="vb-share-to-story-btn" onclick="window.vbOpenShareToStoryModal && window.vbOpenShareToStoryModal()">
+  <i class="fa-solid fa-circle-plus"></i>
+  <span>Add to Your Story <small>• With Custom Music</small></span>
+  <i class="fa-solid fa-music" style="margin-left:auto;"></i>
+</button>
+<div class="share-search-bar"><input type="text" id="shareSearchInput" placeholder="Search username or name..." oninput="renderShareList()"></div>
+<div class="share-list" id="share-users-list"></div>
+</div>
+</div>
+
+<!-- STORY VIEWERS MODAL -->
+<div id="story-viewers-modal" class="modal-overlay center hidden" onclick="if(event.target===this) closeStoryViewersModal()">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-title">Story Views</div>
+<div class="viewers-list" id="viewers-list"></div>
+</div>
+</div>
+
+<!-- STORY VIEWER -->
+<div id="story-viewer" class="story-viewer-overlay hidden">
+<div class="story-progress-container" id="story-progress-container"></div>
+<div class="story-header" onclick="window.vbOpenStoryOwnerProfile ? window.vbOpenStoryOwnerProfile() : (closeStoryViewer(), viewProfile(window.activeStoryUser));">
+<div class="story-user-info"><img id="viewer-user-avatar" src=""><span id="viewer-user-name">User</span></div>
+</div>
+<i class="fa-solid fa-xmark close-story" style="position:absolute;top:25px;right:16px;z-index:20;color:#fff;" onclick="closeStoryViewer()"></i>
+<i class="fa-solid fa-flag" style="position:absolute;top:25px;right:52px;z-index:20;color:#fff;font-size:20px;cursor:pointer;" onclick="event.stopPropagation();reportStory()" id="story-report-btn"></i>
+<div class="story-media-container" id="story-media-container">
+<div class="tap-zone left" onclick="prevStory()"></div>
+<div class="tap-zone right" onclick="nextStory()"></div>
+</div>
+<div class="story-bottom-bar" id="story-bottom-bar"></div>
+</div>
+</div><!-- end main-app -->
+
+<!-- REEL COMMENTS MODAL -->
+<div id="reel-comments-modal" class="modal-overlay hidden" onclick="if(event.target.classList.contains('modal-overlay')) this.classList.add('hidden')">
+<div class="modal-content" style="height:70vh;display:flex;flex-direction:column;padding:0;">
+<div style="padding:16px;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10;">
+<span style="font-size:16px;font-weight:700;">Reel Comments</span>
+<i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="document.getElementById('reel-comments-modal').classList.add('hidden')"></i>
+</div>
+<div id="reel-comments-list" style="flex:1;overflow-y:auto;padding:16px;text-align:left;font-size:13px;background:#fff;"></div>
+<div class="comment-input-area" style="display:flex;border-top:1px solid #eef2f7;padding:16px;background:#fff;align-items:center;">
+<input type="text" id="new-reel-comment-text" placeholder="Add a comment..." style="flex:1;border:none;outline:none;background:transparent;font-size:14px;">
+<button onclick="window.postReelComment()" style="background:linear-gradient(135deg,#a67c00 0%,#d4af37 45%,#f5d77f 65%,#b8860b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;border:none;font-weight:700;cursor:pointer;background-clip:text;">Post</button>
+</div>
+</div>
+</div>
+
+<!-- Floating Coins Activity Widget (Virtual Points) -->
+<div id="premium-earning-widget" onclick="window.openUltraWallet()" class="hidden" aria-label="Vibely Coins">
+    <div class="premium-ring" id="premium-pot-ring"></div>
+    <div class="widget-inner">
+        <i class="fa-solid fa-coins widget-icon"></i>
+        <span class="widget-pct" id="premium-pot-timer">0%</span>
+    </div>
+</div>
+
+<!-- 100% FULL-SCREEN NATIVE VIBELY COINS PAGE (VIRTUAL POINTS — PLAY STORE COMPLIANT) -->
+<div id="ultra-wallet-page">
+
+    <!-- Clean App Header -->
+    <div class="uw-header">
+        <div class="uw-header-title">
+            <i class="fa-solid fa-coins" style="color:#c59b27; font-size: 22px;"></i> Vibely Coins
+        </div>
+        <div class="uw-header-actions">
+            <button type="button" class="uw-info-btn" id="pill-about" aria-label="Coins Rules" title="Rules" onclick="window.switchUwTab('about')">
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
+            <div class="uw-close-btn" onclick="window.closeUltraWallet()">
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 Compact Pill Tabs: Coins | Tasks | Bonus | Extra -->
+    <div class="uw-tabs-container">
+        <div class="uw-tabs-pills uw-pills-4">
+            <div class="uw-pill active" id="pill-dash" onclick="window.switchUwTab('dash')">Coins</div>
+            <div class="uw-pill" id="pill-tasks" onclick="window.switchUwTab('tasks')">Tasks</div>
+            <div class="uw-pill" id="pill-bonus" onclick="window.switchUwTab('bonus')">Bonus</div>
+            <div class="uw-pill" id="pill-extra" onclick="window.switchUwTab('extra')">Extra</div>
+        </div>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="uw-body">
+
+        <!-- 1. COINS TAB: Virtual Balance + Creator Info + History (Zero Cash/Withdraw) -->
+        <div id="uw-tab-dash" class="uw-tab-content active">
+            <div class="uw-balance-card">
+                <i class="fa-solid fa-coins uw-coin-bg"></i>
+                <div class="uw-bal-label">Vibely Coins</div>
+                <div class="uw-bal-amount">
+                    <span id="pw-balance">0</span>
+                    <i class="fa-solid fa-circle-check" style="font-size:22px; color:#fbbf24;"></i>
+                </div>
+                <div class="uw-inr-badge">
+                    <i class="fa-solid fa-sparkles"></i> <span id="pw-inr">Virtual Points</span>
+                </div>
+            </div>
+
+            <div class="uw-stats-grid">
+                <div class="uw-stat-box">
+                    <div class="uw-stat-icon" style="background:#fffbeb; color:#f59e0b;"><i class="fa-solid fa-bolt"></i></div>
+                    <div class="lbl">Today</div>
+                    <div class="val"><span id="pw-daily">0</span> <span style="font-size:12px; color:#94a3b8; font-weight:600;">/ 1,000</span></div>
+                </div>
+                <div class="uw-stat-box">
+                    <div class="uw-stat-icon" style="background:#f0fdf4; color:#10b981;"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="lbl">Type</div>
+                    <div class="val">Virtual Only</div>
+                </div>
+            </div>
+
+            <!-- Virtual Points Disclaimer & Creator Rank Summary -->
+            <div id="vb-withdraw-eligibility-card" class="vb-wd-elig-card">
+                <div class="vb-wd-elig-head">
+                    <div>
+                        <div class="vb-wd-elig-title"><i class="fa-solid fa-coins" style="color:#d4af37;"></i> Vibely Virtual Coins</div>
+                        <div class="vb-wd-elig-sub">Collect coins through daily activity, creator milestones &amp; community engagement to level up your profile.</div>
+                    </div>
+                    <span class="vb-wd-streak-badge unlocked"><i class="fa-solid fa-sparkles"></i> In-App</span>
+                </div>
+                <p style="font-size:11px;color:#7d715c;margin-top:8px;line-height:1.45;border-top:1px dashed rgba(212,175,55,.35);padding-top:8px;">
+                    Note: Vibely Coins are virtual in-app points used exclusively for creator ranks, badges, and milestones. They have no real-world monetary value and cannot be withdrawn or exchanged for cash.
+                </p>
+            </div>
+
+            <!-- Coin Activity History -->
+            <div id="vb-wallet-history-section" class="vb-wallet-history-section">
+                <div class="vb-wh-head">
+                    <span><i class="fa-solid fa-clock-rotate-left" style="color:#c59b27;margin-right:6px;"></i>Coin Activity History</span>
+                </div>
+                <div id="history-list-container">
+                    <div class="spinner" style="margin:20px auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. TASKS TAB: All App Missions & Creator Tasks -->
+        <div id="uw-tab-tasks" class="uw-tab-content">
+            <!-- One-Time Creator Milestone Missions -->
+            <div id="vb-onetime-missions-card" class="vb-cm-card" style="margin-top:0;">
+                <div class="vb-cm-head">
+                    <div>
+                        <div class="vb-cm-badge"><i class="fa-solid fa-crown"></i> MILESTONES</div>
+                        <div class="vb-cm-title">Creator Tasks</div>
+                    </div>
+                    <div class="vb-cm-total-pill">Up to <b>48,700 🪙</b></div>
+                </div>
+
+                <div class="vb-cm-filter-row" role="tablist">
+                    <button type="button" class="vb-cm-filter-btn active" data-cmf="all" onclick="window.vbSetMilestoneFilter('all',this)">All</button>
+                    <button type="button" class="vb-cm-filter-btn" data-cmf="reel" onclick="window.vbSetMilestoneFilter('reel',this)">🎬 Reels</button>
+                    <button type="button" class="vb-cm-filter-btn" data-cmf="story" onclick="window.vbSetMilestoneFilter('story',this)">🔥 Streak</button>
+                    <button type="button" class="vb-cm-filter-btn" data-cmf="post" onclick="window.vbSetMilestoneFilter('post',this)">📸 Posts</button>
+                </div>
+
+                <div id="vb-cm-list" class="vb-cm-list">
+                    <div class="spinner" style="margin:18px auto;"></div>
+                </div>
+            </div>
+
+            <!-- Weekly Mission Card (3,000 Coins) -->
+            <div id="vb-weekly-mission-card" class="vb-wm-card">
+                <div class="vb-wm-head">
+                    <div>
+                        <div class="vb-wm-badge"><i class="fa-solid fa-trophy"></i> WEEKLY</div>
+                        <div class="vb-wm-title">7-Day Challenge</div>
+                        <div class="vb-wm-sub" id="vb-wm-week-label">Complete all 3 tasks</div>
+                    </div>
+                    <div class="vb-wm-reward">+3,000 🪙</div>
+                </div>
+
+                <div class="vb-wm-task">
+                    <div class="vb-wm-task-top">
+                        <span><i class="fa-solid fa-circle-notch" style="color:#d4af37;"></i> Daily Story (7 days)</span>
+                        <b id="vb-wm-story-count">0 / 7</b>
+                    </div>
+                    <div class="vb-wm-bar"><div class="vb-wm-fill" id="vb-wm-story-bar" style="width:0%"></div></div>
+                    <div class="vb-wm-days" id="vb-wm-story-days"></div>
+                </div>
+
+                <div class="vb-wm-task">
+                    <div class="vb-wm-task-top">
+                        <span><i class="fa-solid fa-image" style="color:#3b82f6;"></i> Weekly Posts</span>
+                        <b id="vb-wm-post-count">0 / 3</b>
+                    </div>
+                    <div class="vb-wm-bar"><div class="vb-wm-fill" id="vb-wm-post-bar" style="width:0%"></div></div>
+                </div>
+
+                <div class="vb-wm-task">
+                    <div class="vb-wm-task-top">
+                        <span><i class="fa-solid fa-clapperboard" style="color:#ec4899;"></i> Weekly Reels</span>
+                        <b id="vb-wm-reel-count">0 / 2</b>
+                    </div>
+                    <div class="vb-wm-bar"><div class="vb-wm-fill" id="vb-wm-reel-bar" style="width:0%"></div></div>
+                </div>
+
+                <button type="button" id="vb-wm-claim-btn" class="vb-wm-claim-btn" disabled onclick="window.vbClaimWeeklyMissionReward()">
+                    <i class="fa-solid fa-lock"></i> Complete All 3 Tasks
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. BONUS TAB: 5 App Bonus Programs (Watch Ad to Claim) -->
+        <div id="uw-tab-bonus" class="uw-tab-content">
+            <div id="vb-bonus-hub-list" class="vb-bonus-hub-list">
+                <div class="spinner" style="margin:24px auto;"></div>
+            </div>
+        </div>
+
+        <!-- 4. EXTRA TAB: Daily Engagement Rewards (12 AM Reset + Carryover) & Daily Post Milestones -->
+        <div id="uw-tab-extra" class="uw-tab-content">
+            <!-- Carryover Unclaimed Rewards (Never Reset Until Claimed) -->
+            <div id="vb-daily-carryover-box" class="hidden"></div>
+
+            <!-- Daily Engagement Rewards -->
+            <div id="vb-daily-engagement-card" class="vb-eng-card">
+                <div class="vb-eng-head">
+                    <div>
+                        <div class="vb-cm-badge"><i class="fa-solid fa-fire-flame-curved"></i> DAILY EXTRA</div>
+                        <div class="vb-cm-title">Daily Engagement Rewards</div>
+                    </div>
+                    <div id="vb-eng-reset-pill" class="vb-eng-reset-pill">
+                        <i class="fa-regular fa-clock"></i> <span id="vb-eng-reset-timer">00:00:00</span>
+                    </div>
+                </div>
+                <div id="vb-daily-engagement-list" class="vb-eng-list">
+                    <div class="spinner" style="margin:18px auto;"></div>
+                </div>
+            </div>
+
+            <!-- Daily Post & Creator Milestone (Existing + Extra Post Unlock) -->
+            <div id="vb-daily-bonus-card" class="vb-extra-post-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+                    <div>
+                        <div style="font-size:15px;font-weight:800;color:#27234f">Daily Post Milestone</div>
+                        <div style="font-size:12px;color:#7b7895;margin-top:2px">1 Post + 1 Reel + 1 Story</div>
+                    </div>
+                    <div style="font-size:18px;font-weight:900;color:#c59b27">+100 🪙</div>
+                </div>
+                <div id="vb-daily-bonus-status" style="font-size:12px;font-weight:700;color:#b8860b;margin-top:10px">○ Post   ○ Reel   ○ Story</div>
+                <div id="vb-daily-bonus-claim-wrap" style="margin-top:10px;"></div>
+                <div id="vb-extra-post-limit-row" class="vb-extra-post-limit-row"></div>
+            </div>
+        </div>
+
+        <!-- RULES VIEW (Opened from Header Info Icon) -->
+        <div id="uw-tab-about" class="uw-tab-content">
+            <button type="button" class="action-btn" style="width:100%;margin-bottom:14px;" onclick="window.switchUwTab('dash')">
+                <i class="fa-solid fa-arrow-left" style="margin-right:6px;"></i> Back to Coins
+            </button>
+            <div class="uw-policy-card">
+                <div class="uw-policy-title"><i class="fa-solid fa-scale-balanced" style="color:#10b981;"></i> Vibely Coins Rules</div>
+
+                <div class="uw-policy-item">
+                    <i class="fa-solid fa-coins"></i>
+                    <div>
+                        <h5>Virtual In-App Points Only</h5>
+                        <p>Vibely Coins are virtual points earned for community activity, creator ranks, badges, and milestones. Coins have <b>no real-world cash value</b> and cannot be withdrawn or transferred.</p>
+                    </div>
+                </div>
+                <div class="uw-policy-item">
+                    <i class="fa-solid fa-film"></i>
+                    <div>
+                        <h5>Bonus &amp; Mission Claims</h5>
+                        <p>Activity coins auto-save every 2 minutes (up to 1,000/day). Completed milestones and bonuses can be claimed anytime with one tap.</p>
+                    </div>
+                </div>
+                <div class="uw-policy-item">
+                    <i class="fa-solid fa-clock"></i>
+                    <div>
+                        <h5>Daily Reset (12:00 AM)</h5>
+                        <p>Daily Engagement tasks refresh at <b>12:00 AM</b>. Any completed unclaimed virtual coin reward carries over safely until you claim it.</p>
+                    </div>
+                </div>
+                <div class="uw-policy-item">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <div>
+                        <h5>Creator Levels (1 – 5)</h5>
+                        <p><b>L1:</b> Starter • <b>L2:</b> Rising Star • <b>L3:</b> Creator • <b>L4:</b> Pro Creator • <b>L5:</b> Vibely Legend.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- VERIFICATION APPLICATION MODAL (Bottom Sheet) -->
+<div id="verification-modal" class="modal-overlay hidden" onclick="closeModals(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        
+        <div class="veri-header">
+            <i class="fa-solid fa-certificate" style="font-size:36px; color:#fbbf24; margin-bottom:12px;"></i>
+            <h2>Get Verified on Vibely</h2>
+            <p>Build trust, display a verified badge, and unlock monthly virtual coin bonuses.</p>
+            <i class="fa-solid fa-xmark" style="position:absolute; top:20px; right:20px; font-size:24px; color:#94a3b8; cursor:pointer;" onclick="document.getElementById('verification-modal').classList.add('hidden')"></i>
+        </div>
+
+        <div class="veri-cards-container">
+            <!-- White Tick Card -->
+            <div class="veri-card">
+                <i class="fa-solid fa-circle-check veri-card-bg-icon"></i>
+                <div class="veri-title">
+                    White Verification <i class="fa-solid fa-check ver-badge badge-white"></i>
+                </div>
+                <div class="veri-req">Requires: 50 Followers + Original Content</div>
+                <ul class="veri-perks">
+                    <li><i class="fa-solid fa-bolt"></i> 10,000 Vibely Coins free every month!</li>
+                    <li><i class="fa-solid fa-headset"></i> 1/1 Priority Customer Support</li>
+                    <li><i class="fa-solid fa-rocket"></i> Increased profile & reel recommendations</li>
+                    <li><i class="fa-solid fa-shield"></i> Exclusive Silver-White Badge everywhere</li>
+                </ul>
+                <button class="btn-apply-veri white" onclick="window.applyForVerification('white')">Apply for White Tick</button>
+            </div>
+
+            <!-- Blue Tick Card -->
+            <div class="veri-card">
+                <i class="fa-solid fa-certificate veri-card-bg-icon" style="color:#3b82f6;"></i>
+                <div class="veri-title">
+                    Blue Verification <i class="fa-solid fa-check ver-badge badge-blue"></i>
+                </div>
+                <div class="veri-req">Requires: 1000 Followers + 100 Posts</div>
+                <ul class="veri-perks">
+                    <li><i class="fa-solid fa-bolt"></i> 50,000 Vibely Coins free every month!</li>
+                    <li><i class="fa-solid fa-headset"></i> 1/1 Premium VIP Customer Support</li>
+                    <li><i class="fa-solid fa-fire"></i> Massive boost in social media reach</li>
+                    <li><i class="fa-solid fa-shield"></i> Official Blue Verified Badge everywhere</li>
+                </ul>
+                <button class="btn-apply-veri blue" onclick="window.applyForVerification('blue')">Apply for Blue Tick</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+
+<!-- INSTAGRAM NOTE COMPOSER MODAL (WITH APP MUSIC SELECTION) -->
+<div id="vb-note-modal" class="modal-overlay center hidden" onclick="if(event.target===this) window.vbCloseNoteModal()">
+  <div class="modal-content" onclick="event.stopPropagation()" style="max-width:360px;">
+    <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span><i class="fa-regular fa-comment-dots" style="color:#c59b27;margin-right:6px;"></i> Share a Note (24h)</span>
+      <i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="window.vbCloseNoteModal()"></i>
+    </div>
+    <p style="font-size:12px;color:#8892a6;margin-bottom:10px;">Share a thought (60 chars) &amp; attach a song from the app library.</p>
+    <div style="display:flex;justify-content:space-around;margin-bottom:10px;">
+      <button type="button" class="vb-ig-emoji-btn" onclick="window.vbAppendNoteEmoji('🎵')">🎵</button>
+      <button type="button" class="vb-ig-emoji-btn" onclick="window.vbAppendNoteEmoji('✨')">✨</button>
+      <button type="button" class="vb-ig-emoji-btn" onclick="window.vbAppendNoteEmoji('🔥')">🔥</button>
+      <button type="button" class="vb-ig-emoji-btn" onclick="window.vbAppendNoteEmoji('😴')">😴</button>
+      <button type="button" class="vb-ig-emoji-btn" onclick="window.vbAppendNoteEmoji('❤️')">❤️</button>
+      <button type="button" class="vb-ig-emoji-btn" onclick="window.vbAppendNoteEmoji('🎬')">🎬</button>
+    </div>
+    <input type="text" id="vb-note-input" maxlength="60" placeholder="Share a thought..." style="width:100%;padding:12px 14px;border:1.5px solid #e6dec8;border-radius:14px;margin-bottom:10px;outline:none;font-size:14px;">
+    <div id="vb-note-selected-music" class="selected-music-badge hidden" style="margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+        <button type="button" id="vb-note-music-play-btn" class="music-preview-btn" style="width:30px;height:30px;font-size:11px;" onclick="window.vbToggleNoteDraftPreview()"><i class="fas fa-play"></i></button>
+        <span id="vb-note-selected-music-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;">Song</span>
+      </div>
+      <i class="fas fa-times-circle" style="cursor:pointer;font-size:17px;color:#ef4444;flex-shrink:0;" onclick="window.vbClearNoteMusic()"></i>
+    </div>
+    <button type="button" class="modal-option-btn" onclick="window.vbOpenNoteMusicPicker()" style="justify-content:center;border:1.5px dashed #d4af37;border-radius:12px;margin-bottom:14px;color:#8f6308;padding:11px;font-size:13.5px;font-weight:600;">
+      <i class="fas fa-music" style="color:#c59b27;"></i> Select Song from App Library
+    </button>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="action-btn" style="flex:1;color:#ef4444;" onclick="window.vbDeleteMyNote()">Delete</button>
+      <button type="button" id="vb-save-note-btn" class="publish-btn" style="flex:1.5;" onclick="window.vbSaveMyNote()">Share Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTE APP MUSIC PICKER MODAL -->
+<div id="vb-note-music-modal" class="modal-overlay hidden" style="z-index:2147482700;" onclick="if(event.target===this) window.vbCloseNoteMusicPicker()">
+  <div class="modal-content music-modal-content" onclick="event.stopPropagation()" style="height:75dvh;max-height:75dvh;display:flex;flex-direction:column;overflow:hidden;">
+    <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span><i class="fas fa-music" style="color:#c59b27;"></i> Choose Song for Note</span>
+      <i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="window.vbCloseNoteMusicPicker()"></i>
+    </div>
+    <input type="text" id="vb-note-music-search" placeholder="Search app songs..." oninput="window.vbFilterNoteMusic(this.value)" style="width:100%;padding:11px 14px;border:1.5px solid #e6dec8;border-radius:12px;margin-bottom:10px;outline:none;font-size:13.5px;flex-shrink:0;">
+    <div id="vb-note-music-list" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:14px;"></div>
+  </div>
+</div>
+
+<!-- NOTE VIEWER MODAL (PLAYS ATTACHED SONG + INSTANT REPLY) -->
+<div id="vb-note-viewer-modal" class="modal-overlay center hidden" onclick="if(event.target===this) window.vbCloseNoteViewer()">
+  <div class="modal-content" onclick="event.stopPropagation()" style="max-width:350px;">
+    <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span id="vb-nv-title">Note</span>
+      <i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="window.vbCloseNoteViewer()"></i>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;padding:8px 0 14px;">
+      <img id="vb-nv-avatar" src="https://picsum.photos/100" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #d4af37;margin-bottom:12px;">
+      <div id="vb-nv-text" style="font-size:15px;font-weight:600;color:#1c1710;background:#fdf8e7;border:1px solid rgba(212,175,55,.35);padding:12px 16px;border-radius:18px;max-width:100%;word-break:break-word;"></div>
+      <div id="vb-nv-music-box" class="hidden" style="margin-top:12px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c1710;color:#f8e391;padding:10px 14px;border-radius:14px;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+          <i class="fas fa-music" style="animation:spin 3s linear infinite;flex-shrink:0;"></i>
+          <span id="vb-nv-music-name" style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Song</span>
+        </div>
+        <button type="button" id="vb-nv-audio-btn" class="music-preview-btn playing" style="width:32px;height:32px;flex-shrink:0;" onclick="window.vbToggleNoteViewerAudio()"><i class="fas fa-volume-up"></i></button>
+      </div>
+      <div id="vb-nv-like-bar" class="vb-nv-like-bar">
+        <button type="button" id="vb-nv-like-btn" class="vb-nv-like-btn" onclick="window.vbToggleNoteLike && window.vbToggleNoteLike()">
+          <i class="fa-regular fa-heart"></i> <span>Like Note</span>
+        </button>
+        <span id="vb-nv-like-count" class="vb-nv-like-count">Be the first to like</span>
+      </div>
+      <div id="vb-nv-likers-txt" class="vb-nv-likers-txt" style="display:none;"></div>
+    </div>
+    <div class="vb-ig-input-pill" style="padding:8px 0 0;border-top:1px solid #eef2f7;">
+      <div class="vb-ig-input-box">
+        <input type="text" id="vb-nv-reply-input" placeholder="Reply to note...">
+        <button type="button" class="vb-ig-send-circle" onclick="window.vbSendNoteReply()" aria-label="Send note reply"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLOSE FRIENDS MODAL -->
+<div id="vb-close-friends-modal" class="modal-overlay center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-content" onclick="event.stopPropagation()" style="max-width:370px;">
+    <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span><i class="fa-solid fa-star" style="color:#22c55e;"></i> Close Friends</span>
+      <i class="fas fa-times" style="cursor:pointer;color:#8892a6;font-size:18px;" onclick="document.getElementById('vb-close-friends-modal').classList.add('hidden')"></i>
+    </div>
+    <p style="font-size:12px;color:#8892a6;margin-bottom:10px;text-align:left;">Only selected Close Friends can see your green-ring stories.</p>
+    <input type="text" id="vb-cf-search" placeholder="Search friends..." oninput="window.vbRenderCloseFriendsList(this.value)" style="width:100%;padding:10px 14px;border:1.5px solid #e6dec8;border-radius:12px;margin-bottom:10px;outline:none;font-size:13px;">
+    <div id="vb-cf-list" style="max-height:42vh;overflow-y:auto;text-align:left;"></div>
+    <button type="button" class="publish-btn" style="margin-top:12px;" onclick="document.getElementById('vb-close-friends-modal').classList.add('hidden'); window.showToast('✅ Close Friends saved!');">Done</button>
+  </div>
+</div>
+
+<!-- EDIT POST CAPTION MODAL -->
+<div id="vb-edit-caption-modal" class="modal-overlay center hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-content" onclick="event.stopPropagation()" style="max-width:360px;">
+    <div class="modal-title"><i class="fa-regular fa-pen-to-square" style="color:#c59b27;"></i> Edit Caption</div>
+    <textarea id="vb-edit-caption-input" rows="4" placeholder="Write updated caption..." style="width:100%;padding:12px;border:1.5px solid #e6dec8;border-radius:14px;outline:none;font-size:14px;margin-bottom:12px;font-family:'Poppins',sans-serif;"></textarea>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="action-btn" style="flex:1;" onclick="document.getElementById('vb-edit-caption-modal').classList.add('hidden')">Cancel</button>
+      <button type="button" class="publish-btn" style="flex:1.4;" onclick="window.vbSaveEditedCaption()">Save Caption</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STORY TO HIGHLIGHT MODAL -->
+<div id="vb-highlight-modal" class="modal-overlay center hidden" style="z-index:2147483250;" onclick="if(event.target===this) window.vbCloseHighlightModal()">
+  <div class="modal-content" onclick="event.stopPropagation()" style="max-width:340px;">
+    <div class="modal-title"><i class="fa-solid fa-heart-circle-plus" style="color:#c59b27;"></i> Add to Highlight</div>
+    <input type="text" id="vb-hl-title" maxlength="20" placeholder="Highlight name (e.g. Memories)" style="width:100%;padding:12px 14px;border:1.5px solid #e6dec8;border-radius:12px;outline:none;font-size:14px;margin-bottom:12px;">
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="action-btn" style="flex:1;" onclick="window.vbCloseHighlightModal()">Cancel</button>
+      <button type="button" class="publish-btn" style="flex:1.4;" onclick="window.vbConfirmAddHighlight()">Save Highlight</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE IN-APP NOTIFICATION BANNER -->
+<div id="vb-live-notif-pill" onclick="navigateTo('notifications'); this.classList.remove('show');">
+  <img id="vb-live-notif-av" src="https://picsum.photos/100" alt="">
+  <div id="vb-live-notif-txt" style="font-size:12.5px;line-height:1.3;">New activity</div>
+</div>
+
+<!-- FULL-SCREEN OFFLINE MODE LIBRARY DRAWER (100% Offline-Ready, Inline SVGs) -->
+<div id="vb-offline-drawer" role="dialog" aria-modal="true" aria-labelledby="vb-offline-drawer-title">
+  <div class="vb-od-header">
+    <button type="button" class="vb-od-icon-btn" aria-label="Close Offline Mode" onclick="window.vbOffline && window.vbOffline.closeDrawer()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+    <div class="vb-od-title-wrap">
+      <div id="vb-offline-drawer-title" class="vb-od-title">Offline Videos</div>
+      <div id="vb-od-net-status" class="vb-od-net-pill is-online">● Online</div>
+    </div>
+    <button type="button" class="vb-od-icon-btn" aria-label="Refresh Offline Library" onclick="window.vbOffline && window.vbOffline.renderDrawer()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="vb-od-body">
+    <!-- Storage & Auto-Cache Dashboard -->
+    <div class="vb-od-stats-card">
+      <div class="vb-od-stat-col">
+        <span class="lbl">Saved Offline Videos</span>
+        <strong id="vb-od-saved-stat">0 videos • 0 MB</strong>
+        <small>Protected from auto-delete</small>
+      </div>
+      <div class="vb-od-stat-divider"></div>
+      <div class="vb-od-stat-col">
+        <span class="lbl">Smart Auto-Cache (Lag-Free)</span>
+        <strong id="vb-od-cache-stat">0 videos • 0 MB</strong>
+        <button type="button" class="vb-od-clear-cache-btn" onclick="window.vbVideoCache && window.vbVideoCache.clearAutoCache()">Clear Cache</button>
+      </div>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="vb-od-filter-row" role="tablist">
+      <button type="button" class="vb-od-filter-btn active" data-odf="all" onclick="window.vbOffline && window.vbOffline.setFilter('all',this)">All</button>
+      <button type="button" class="vb-od-filter-btn" data-odf="reel" onclick="window.vbOffline && window.vbOffline.setFilter('reel',this)">Reels</button>
+      <button type="button" class="vb-od-filter-btn" data-odf="post" onclick="window.vbOffline && window.vbOffline.setFilter('post',this)">Videos</button>
+    </div>
+
+    <!-- Saved Videos List -->
+    <div id="vb-offline-list" class="vb-od-list"></div>
+  </div>
+</div>
+
+<!-- FULL-SCREEN OFFLINE VIDEO PLAYER (ZERO DATA PLAYBACK) -->
+<div id="vb-offline-player" role="dialog" aria-modal="true" aria-label="Offline Video Player">
+  <div class="vb-op-topbar">
+    <button type="button" class="vb-op-circle-btn" aria-label="Close Player" onclick="window.vbOffline && window.vbOffline.closePlayer()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </button>
+    <span class="vb-op-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      Offline Playback • 0 KB Data
+    </span>
+    <button type="button" class="vb-op-circle-btn" id="vb-op-mute-btn" aria-label="Toggle Mute" onclick="window.vbOffline && window.vbOffline.togglePlayerMute()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="vb-op-stage">
+    <video id="vb-offline-video-el" class="vb-no-buf" controls playsinline webkit-playsinline loop></video>
+  </div>
+
+  <div class="vb-op-bottom">
+    <div class="vb-op-meta">
+      <div id="vb-op-creator" class="vb-op-creator">Creator</div>
+      <div id="vb-op-caption" class="vb-op-caption"></div>
+      <div id="vb-op-size" class="vb-op-size"></div>
+    </div>
+    <div class="vb-op-controls">
+      <button type="button" class="vb-op-nav-btn" onclick="window.vbOffline && window.vbOffline.playPrev()">← Previous</button>
+      <button type="button" class="vb-op-del-btn" onclick="window.vbOffline && window.vbOffline.deleteCurrentPlaying()">Delete</button>
+      <button type="button" class="vb-op-nav-btn primary" onclick="window.vbOffline && window.vbOffline.playNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE POST/REEL TO STORY STUDIO (WITH CUSTOM MUSIC) -->
+<div id="vb-share-story-modal" class="modal-overlay vb-fullscreen-studio hidden">
+  <div class="vb-studio-shell" onclick="event.stopPropagation()">
+    <div class="vb-studio-topbar">
+      <button type="button" class="vb-studio-back-btn" aria-label="Back" onclick="window.vbCloseShareToStoryModal && window.vbCloseShareToStoryModal()">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <div class="vb-studio-title">Share to Your Story</div>
+      <button type="button" class="vb-studio-pub-mini" onclick="window.vbPublishSharedStory && window.vbPublishSharedStory()">Share</button>
+    </div>
+    <div class="vb-studio-stage" id="vb-ss-preview-stage"></div>
+    <div class="vb-studio-controls">
+      <div class="vb-story-cf-toggle">
+        <span style="font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-star" style="color:#22c55e;"></i> Close Friends Only</span>
+        <label class="vb-switch">
+          <input type="checkbox" id="vb-ss-cf-checkbox">
+          <span class="vb-slider"></span>
+        </label>
+      </div>
+      <div id="vb-ss-music-badge" class="selected-music-badge hidden" style="margin-bottom:0;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+          <button type="button" id="vb-ss-music-play" class="music-preview-btn" style="width:30px;height:30px;font-size:11px;" onclick="window.vbToggleShareStoryMusicPlay && window.vbToggleShareStoryMusicPlay()"><i class="fas fa-play"></i></button>
+          <span id="vb-ss-music-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Song</span>
+        </div>
+        <i class="fas fa-times-circle" style="cursor:pointer;font-size:17px;color:#ef4444;" onclick="window.vbRemoveShareStoryMusic && window.vbRemoveShareStoryMusic()"></i>
+      </div>
+      <button type="button" class="vb-studio-music-btn" onclick="window.vbOpenMusicForShareStory && window.vbOpenMusicForShareStory()">
+        <i class="fas fa-music"></i> Add / Change Custom Music
+      </button>
+      <input type="text" class="vb-studio-caption" id="vb-ss-note-input" maxlength="80" placeholder="Add a short text on your story...">
+      <button type="button" id="vb-ss-publish-btn" class="publish-btn vb-studio-publish-btn" onclick="window.vbPublishSharedStory && window.vbPublishSharedStory()">
+        <i class="fa-solid fa-paper-plane" style="margin-right:6px;"></i> Share to Your Story
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT PHOTO FULLSCREEN LIGHTBOX -->
+<div id="vb-chat-lightbox" class="modal-overlay center hidden" style="z-index:2147483400;background:rgba(0,0,0,.92);" onclick="this.classList.add('hidden')">
+  <img id="vb-chat-lightbox-img" src="" style="max-width:95vw;max-height:90dvh;border-radius:14px;object-fit:contain;" alt="Full image">
+</div>
+
+<script type="module" src="app.js" onerror="var o=document.getElementById('offline-screen');if(o)o.classList.add('show');"></script>
+</body>
+</html>
